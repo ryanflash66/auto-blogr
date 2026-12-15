@@ -58,11 +58,14 @@ agents:
     name: General Reviewer
     description: Performs independent correctness, architecture, and regression review.
     status: active
+    # Routed to the Claude Code mailbox so the session that runs /steer picks
+    # the review up. The generic-mcp-agent mailbox had nothing reading it, so
+    # runs stalled at REVIEW. The review must still be independent: do it in a
+    # fresh agent, never in the context that wrote the change.
     provider:
-      adapter: generic-mcp-agent
+      adapter: claude-code
       provider: configurable
-      interface: mcp
-      credential_ref: secret://project-brain/agents/general-reviewer
+      interface: cli
     roles: [reviewer]
     capabilities: [code_review, architecture_review, regression_review]
     allowed_tools: [project_brain.read, git.read, github.read, github.review, linear.read]
@@ -104,11 +107,11 @@ agents:
     name: QA Agent
     description: Validates completed behavior against live acceptance criteria.
     status: active
+    # Same reason as general-reviewer: nothing read the generic mailbox.
     provider:
-      adapter: generic-mcp-agent
+      adapter: claude-code
       provider: configurable
-      interface: mcp
-      credential_ref: secret://project-brain/agents/qa-agent
+      interface: cli
     roles: [qa]
     capabilities: [acceptance_testing, regression_testing, evidence_collection]
     allowed_tools: [project_brain.read, git.read, github.read, ci.read, linear.read]
